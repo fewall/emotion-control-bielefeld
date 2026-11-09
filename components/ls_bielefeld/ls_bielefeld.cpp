@@ -56,6 +56,10 @@ static const float LEVEL_TOLERANCE = 0.03f;
 static const float MIN_PUBLISHED_BRIGHTNESS = 0.01f;
 // Requested values this close to an end (e.g. 1 % = 3/255) mean "run into that end".
 static const float END_THRESHOLD = 0.02f;
+// Longest holds allowed for key combinations, well below the service functions of the
+// control unit (3 s / 10 s, see press()).
+static const uint32_t MAX_SERVICE_COMBO_HOLD_MS = 2000;
+static const uint32_t MAX_CHANNEL_COMBO_HOLD_MS = 8000;
 static const uint32_t DEBOUNCE_MS = 300;
 
 static float clamp01(float v) { return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v); }
@@ -554,6 +558,19 @@ void LSBielefeld::press(uint8_t key, uint32_t hold_ms, bool update_lights) {
   if (this->queue_.size() > 120) {
     ESP_LOGW(TAG, "Transmit queue full, ignoring key %s", key_name(key).c_str());
     return;
+  }
+  // Some key combinations held for a while are service functions of the control unit
+  // (L&S manual): 1+2 for 10 s = standard mode, sun+snowflake 10 s = emotion mode,
+  // snowflake+1 for 3 s = demo mode, snowflake+off = radio channel selection, ...
+  // Never hold a combination long enough to trigger one of them.
+  if (__builtin_popcount(key) > 1) {
+    const uint32_t max_hold = (key & (KEY_SONNE | KEY_SCHNEE | KEY_EIN | KEY_AUS)) ? MAX_SERVICE_COMBO_HOLD_MS
+                                                                       : MAX_CHANNEL_COMBO_HOLD_MS;
+    if (hold_ms > max_hold) {
+      ESP_LOGW(TAG, "Holding %s for %u ms could trigger a service function of the control - "
+                    "shortened to %u ms", key_name(key).c_str(), (unsigned) hold_ms, (unsigned) max_hold);
+      hold_ms = max_hold;
+    }
   }
   if (!this->counter_known_)
     ESP_LOGW(TAG, "Counter not synced yet - press any key on the real remote once so the ESP can learn it.");

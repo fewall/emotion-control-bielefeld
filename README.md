@@ -158,12 +158,17 @@ snowflake/colder, `ein` = on, `aus` = off, `kanal` = channel).
   off.
 - The transmit deviation (38 kHz) is TI's SmartRF default for 10 kBaud and works here, but was not
   measured on the original remote.
+- **Emotion mode is assumed** (factory default of the remote). In standard mode sun / snowflake change
+  the brightness of all lamps instead of the colour, and the colour temperature entity would be wrong.
+- **Radio channel 1 is assumed** (factory default). How the four radio channels of the system are
+  encoded has not been measured yet — see
+  [docs/PROTOCOL.md](docs/PROTOCOL.md#what-the-ls-manual-says).
 
 ## Documentation
 
 | Document | Contents |
 |---|---|
-| [docs/PROTOCOL.md](docs/PROTOCOL.md) | radio parameters, frame format, keys, counter, hold sequence |
+| [docs/PROTOCOL.md](docs/PROTOCOL.md) | radio parameters, frame format, keys, counter, hold sequence, summary of the L&S manual (modes, radio channels, master/slave, service functions) |
 | [docs/TOOLS.md](docs/TOOLS.md) | spectrum scanner, raw capture, decoder – how the protocol was found |
 
 ## Credits

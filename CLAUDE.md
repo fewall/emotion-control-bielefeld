@@ -103,6 +103,17 @@ English (primary) and German. Naming: `NAME.md` English, `NAME.de.md` German. Cu
   (modelled as no change).
 - The control gives **no feedback** — every state in the component is an estimate.
 
+## From the L&S manual ("Handbuch Steuerungen Handel 2019", pp. 37–46; summary in docs/PROTOCOL.md)
+- Remote modes: **Emotion** (factory, assumed here) vs Standard (sun/snowflake = brightness of all).
+- No pairing; 4 **radio channels**, factory channel 1, every channel-1 remote drives every channel-1
+  receiver → the control unit likely ignores the remote's identity. Channel encoding not measured.
+- Receiver **master** mode: repeats each command after release and every 30 s — possible feedback
+  source, untested.
+- **Service combinations** (10 s: 1+2 → standard mode, sun+snowflake → emotion mode, snowflake,1,3,on,2/4
+  → master/slave check; 3 s: snowflake+1 → demo, sun+2 → demo off; snowflake+off → radio channel).
+  `press()` caps combination holds (2 s if sun/snowflake/on/off is involved, else 8 s) and
+  `button.py` rejects longer combination holds. Never remove these guards.
+
 ## State model (ls_bielefeld.cpp)
 - `ChannelModel {on, level 0..1, next_up}` per channel, `color_` 0 (cold) … 1 (warm).
 - One code path updates the model: `apply_key_effect_(key, hold_ms)`, called for our own presses at

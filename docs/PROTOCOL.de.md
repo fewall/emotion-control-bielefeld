@@ -116,6 +116,65 @@ zurückliegt. Die Komponente folgt trotzdem dem Zähler der Fernbedienung und sp
 | Ein / Aus | alle Lampen ein / aus; Helligkeit bleibt gespeichert |
 | Sonne / Schneeflocke gehalten | Lichtfarbe aller Lampen, immer wärmer bzw. kälter bis zum Anschlag (keine Umkehr); ganzer Bereich ca. 1,2 s |
 
+## Was das L&S-Handbuch sagt
+
+Das L&S-Händlerhandbuch *„Handbuch Steuerungen Handel 2019“* beschreibt das System im Kapitel
+**„4-Kanal Emotion Steuerung Bielefeld“** (Seiten 37–46). Das Handbuch liegt hier nicht bei
+(Urheberrecht); dies ist eine Zusammenfassung dessen, was für das Projekt wichtig ist.
+
+### System
+- Start-Set: 4-Kanal-Emotion-Fernbedienung, LED-Netzteil (EVG) und Empfänger mit vier Ausgängen; jeder
+  Ausgang versorgt über einen Verteiler eine Leuchtengruppe.
+- 12-V-Set: max. 60 W insgesamt, max. 36 W pro Ausgang. 24-V-Set: die vollen 60 W pro Ausgang.
+- Die Farbtemperatur ändert sich immer auf **allen** Kanälen gemeinsam.
+
+### Tasten in den beiden Modi der Fernbedienung
+Die Fernbedienung wird im **Emotion-Modus** ausgeliefert. Die Komponente setzt diesen Modus voraus.
+
+| Taste | Emotion-Modus | Standard-Modus |
+|---|---|---|
+| Schneeflocke | Farbtemperatur kälter | Helligkeit aller Lampen runter |
+| Sonne | Farbtemperatur wärmer | Helligkeit aller Lampen hoch |
+| 1–4 | Kanal ein/aus, gehalten = dimmen | Kanal ein/aus, gehalten = dimmen |
+| Ein (\|) | alle Lampen an | alle Lampen an |
+| Aus (O) | alle Lampen aus | alle Lampen aus |
+
+„Sie können auch mehrere Kanaltasten gleichzeitig gedrückt halten“ – gemeinsames Dimmen ist also
+offiziell vorgesehen.
+
+### Funkkanäle (kein Anlernen)
+Fernbedienungen und Empfänger werden **nicht angelernt**. Ab Werk stehen alle auf **Funkkanal 1**, und
+jede Fernbedienung auf Kanal 1 steuert jeden Empfänger auf Kanal 1. Vier Funkkanäle gibt es, um zwei
+Systeme in einem Raum zu trennen. Zum Ändern werden alle Empfänger, die ihren Kanal behalten sollen,
+vom Strom getrennt; dann Schneeflocke + Aus halten, bis die LED der Fernbedienung aufhört zu blinken,
+loslassen, innerhalb von 5 s Aus drücken, die LED blinkt die Kanalnummer (1–4, drei Durchläufe), und
+Aus bestätigt den gewünschten. Der Empfänger übernimmt den Kanal der Fernbedienung.
+
+Folgerung: Die Steuerung prüft offenbar **nicht** die individuelle Kennung der Fernbedienung. Wie der
+Funkkanal codiert ist (andere Frequenz? ein Feld der 8 Byte „ID“?), ist nicht gemessen.
+
+### Master / Slave
+Empfänger sind ab Werk Slaves. Ein kurzer Druck auf den Taster eines Empfängers macht ihn zum
+**Master**: Er wiederholt jeden Befehl direkt nach dem Loslassen der Taste und **zusätzlich alle 30 s**,
+damit Slaves verpasste Befehle nachholen. Mit den Service-Kombinationen unten sieht man, welcher
+Empfänger Master ist. Ein Master, der seinen Zustand aussendet, könnte der Komponente theoretisch eine
+echte Rückmeldung liefern – nicht getestet.
+
+### Service-Funktionen (Tastenkombinationen)
+| Kombination | Funktion |
+|---|---|
+| 1 + 2 für 10 s halten (Lampen an) | Fernbedienung in den **Standard-Modus** (Lampen blinken 3×) |
+| Schneeflocke + Sonne für 10 s halten (Lampen an) | Fernbedienung in den **Emotion-Modus** (Lampen blinken 3×) |
+| Schneeflocke + Aus halten, bis die LED aufhört zu blinken | **Funkkanal** wählen (siehe oben) |
+| Schneeflocke, 1, 3, Ein, 2 für 10 s halten | Lampen an einem **Master** blinken 3× |
+| Schneeflocke, 1, 3, Ein, 4 für 10 s halten | Lampen an einem **Slave** blinken 3× |
+| Schneeflocke + 1 für 3 s halten | **Demo-Modus** starten (Produktvariante): 21 feste Szenen |
+| Sonne + 2 für 3 s halten | Demo-Modus beenden |
+
+Die Komponente hält eine Kombination nie so lange, dass eine davon ausgelöst wird: Kombinationen mit
+Sonne, Schneeflocke, Ein oder Aus werden auf 2 s gekürzt, reine Kanalkombinationen auf 8 s (mit Warnung
+im Log), und `button`-Konfigurationen, die das überschreiten, werden abgelehnt.
+
 ## Wie es gefunden wurde
 
 1. **Sergeys Frankfurt-Komponente** hörte nichts – nicht einmal verworfene Pakete.

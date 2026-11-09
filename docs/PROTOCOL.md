@@ -116,6 +116,63 @@ nevertheless follows the remote's counter and stores it in flash.
 | on / off | all lamps on / off; brightness is remembered |
 | sun / snowflake, held | colour temperature of all lamps, always warmer / colder, stops at the end (no reversal); full range ~1.2 s |
 
+## What the L&S manual says
+
+The L&S dealer manual *"Handbuch Steuerungen Handel 2019"* describes the system in the chapter
+**"4-Kanal Emotion Steuerung Bielefeld"** (pages 37–46). The manual is not included here (copyright);
+this is a summary of what matters for this project.
+
+### System
+- Start set: 4-channel Emotion remote, LED driver (EVG) and a receiver with four outputs; each output
+  feeds a group of lamps through a distributor.
+- 12 V set: max. 60 W in total, max. 36 W per output. 24 V set: the full 60 W per output.
+- The colour temperature always changes on **all** channels together.
+
+### Keys in the two remote modes
+The remote ships in **Emotion mode**. This component assumes that mode.
+
+| Key | Emotion mode | Standard mode |
+|---|---|---|
+| snowflake | colour temperature colder | brightness of all lamps down |
+| sun | colour temperature warmer | brightness of all lamps up |
+| 1–4 | channel on/off, held = dim | channel on/off, held = dim |
+| on (\|) | all lamps on | all lamps on |
+| off (O) | all lamps off | all lamps off |
+
+"You can also hold several channel keys at the same time" — combined dimming is an official feature.
+
+### Radio channels (no pairing)
+Remotes and receivers are **not paired**. All of them leave the factory on **radio channel 1**, and every
+remote on channel 1 controls every receiver on channel 1. Four radio channels exist to separate two
+systems in one room. To change it, all receivers that should keep their channel are disconnected from
+power, then snowflake + off are held on the remote until its LED stops blinking; within 5 s off is
+pressed, the LED blinks the channel number (1–4, three rounds) and off confirms the wanted one. The
+receiver takes over the remote's channel.
+
+Consequence: the control unit apparently does **not** check the remote's individual identity. How the
+radio channel is encoded (another frequency? a field of the 8-byte "ID"?) has not been measured.
+
+### Master / slave
+Receivers are slaves by default. A short press of the button on a receiver makes it **master**: it
+repeats every command right after the key is released and **again every 30 s**, so slaves that missed a
+command catch up. The service combinations below show which receiver is master. A master broadcasting
+its state could in theory give this component real feedback — untested.
+
+### Service functions (key combinations)
+| Combination | Function |
+|---|---|
+| hold 1 + 2 for 10 s (lamps on) | remote to **standard mode** (lamps blink 3×) |
+| hold snowflake + sun for 10 s (lamps on) | remote to **emotion mode** (lamps blink 3×) |
+| hold snowflake + off until the LED stops blinking | select **radio channel** (see above) |
+| hold snowflake, 1, 3, on, 2 for 10 s | lamps on a **master** blink 3× |
+| hold snowflake, 1, 3, on, 4 for 10 s | lamps on a **slave** blink 3× |
+| hold snowflake + 1 for 3 s | start **demo mode** (product variant): 21 fixed scenes |
+| hold sun + 2 for 3 s | end demo mode |
+
+The component never holds a combination long enough to reach one of these: combinations with sun,
+snowflake, on or off are cut to 2 s, pure channel combinations to 8 s (with a warning in the log), and
+`button` configs that would exceed this are rejected.
+
 ## How it was found
 
 1. **Sergey's Frankfurt component** heard nothing – not even rejected frames.

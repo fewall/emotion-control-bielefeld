@@ -156,12 +156,18 @@ button:
   Werte nicht, `dim_time` / `color_time` anpassen.
 - Der Sendehub (38 kHz) ist TIs SmartRF-Standardwert für 10 kBaud und funktioniert hier, wurde an der
   Original-Fernbedienung aber nicht gemessen.
+- **Der Emotion-Modus wird vorausgesetzt** (Werkseinstellung der Fernbedienung). Im Standard-Modus
+  ändern Sonne / Schneeflocke die Helligkeit aller Lampen statt der Farbe, und die Farbtemperatur
+  wäre falsch.
+- **Funkkanal 1 wird vorausgesetzt** (Werkseinstellung). Wie die vier Funkkanäle des Systems codiert
+  sind, ist noch nicht gemessen – siehe
+  [docs/PROTOCOL.de.md](docs/PROTOCOL.de.md#was-das-ls-handbuch-sagt).
 
 ## Dokumentation
 
 | Dokument | Inhalt |
 |---|---|
-| [docs/PROTOCOL.de.md](docs/PROTOCOL.de.md) | Funkparameter, Paketformat, Tasten, Zähler, Halte-Ablauf |
+| [docs/PROTOCOL.de.md](docs/PROTOCOL.de.md) | Funkparameter, Paketformat, Tasten, Zähler, Halte-Ablauf, Zusammenfassung des L&S-Handbuchs (Modi, Funkkanäle, Master/Slave, Service-Funktionen) |
 | [docs/TOOLS.de.md](docs/TOOLS.de.md) | Spektrumscanner, Mitschnitt, Decoder – wie das Protokoll gefunden wurde |
 
 ## Danksagung
